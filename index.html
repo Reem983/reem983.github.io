@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Adaptive Travel Survey Framework</title>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1>Adaptive Travel Diary Surveys</h1>
+      <p class="subtitle">
+        Optimizing the burden–quality trade-off through controlled missingness,
+        inference, and adaptive questioning.
+      </p>
+
+      <div class="buttons">
+        <a href="#framework">Framework</a>
+        <a href="#simulation">Simulation</a>
+        <a href="#reports">Reports</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="about" class="card">
+      <h2>Research Motivation</h2>
+      <p>
+        Travel surveys face a structural trade-off: asking more questions improves
+        behavioral information but increases respondent burden, fatigue, and dropout risk.
+        This project develops an adaptive survey framework that decides what to ask,
+        what to infer, and what to omit.
+      </p>
+    </section>
+
+    <section id="framework" class="card">
+      <h2>Framework</h2>
+
+      <div class="flow">
+        <div>Respondent</div>
+        <div>Trip/Day Context</div>
+        <div>Prediction Model</div>
+        <div>Adaptive Policy</div>
+        <div>Ask / Infer / Omit</div>
+      </div>
+    </section>
+
+    <section id="simulation" class="card">
+      <h2>Interactive Simulation</h2>
+      <p>
+        This section will later show how the adaptive survey policy behaves across
+        multiple respondents, trips, days, and uncertainty levels.
+      </p>
+
+      <button onclick="runDemo()">Run simple demo</button>
+      <p id="demo-output"></p>
+    </section>
+
+    <section id="reports" class="card">
+      <h2>Research Outputs</h2>
+      <ul>
+        <li>Conceptual framework</li>
+        <li>Toy model simulation</li>
+        <li>Adaptive policy experiments</li>
+        <li>Manuscript and presentation materials</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
