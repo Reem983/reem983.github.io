@@ -3,74 +3,904 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive Travel Diary Survey Framework</title>
+  <style>
+    :root {
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --ink: #0f2742;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --teal: #0f9f9a;
+      --orange: #f97316;
+      --purple: #7c3aed;
+      --green: #16a34a;
+      --red: #dc2626;
+      --line: #d8e3ef;
+      --shadow: 0 18px 45px rgba(15, 39, 66, 0.12);
+    }
 
-  <title>Adaptive Travel Survey Framework</title>
+    * { box-sizing: border-box; }
 
-  <link rel="stylesheet" href="style.css" />
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e8f7ff 0, transparent 35%), var(--bg);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 4.2rem);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+      color: #071a34;
+    }
+
+    .subtitle {
+      margin-top: 16px;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .control-panel {
+      background: rgba(255,255,255,0.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .control-panel h2 {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 750;
+      cursor: pointer;
+      color: white;
+      background: var(--blue);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      box-shadow: 0 8px 18px rgba(37,99,235,0.22);
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; transform: none; }
+    button.secondary { background: #0f2742; box-shadow: 0 8px 18px rgba(15,39,66,0.18); }
+    button.ghost { background: #e2e8f0; color: var(--ink); box-shadow: none; }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 0.78fr 1.35fr 0.95fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      min-height: 200px;
+    }
+
+    .card h3 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+
+    .respondent-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .person {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      color: white;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
+    .person strong { display: block; font-size: 1.05rem; }
+    .person span { color: var(--muted); font-size: 0.88rem; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      border-radius: 18px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .metric label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 6px;
+    }
+
+    .metric strong {
+      font-size: 1.45rem;
+      letter-spacing: -0.04em;
+    }
+
+    .sim-stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 560px;
+    }
+
+    .route {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 16px 10px 24px;
+    }
+
+    .route::before {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 44px;
+      height: 4px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(90deg, #8ecae6 0 18px, transparent 18px 30px);
+    }
+
+    .stop {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+    }
+
+    .stop-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: white;
+      border: 3px solid #bee3f8;
+      box-shadow: 0 8px 20px rgba(15,39,66,0.1);
+      font-size: 1.55rem;
+    }
+
+    .stop small { color: var(--muted); }
+
+    .survey-machine {
+      display: grid;
+      grid-template-columns: 0.95fr 1.1fr 0.95fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .state-box, .policy-box, .action-box {
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      padding: 16px;
+    }
+
+    .policy-box {
+      background: linear-gradient(135deg, #09203f, #124b77);
+      color: white;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+    }
+
+    .box-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 850;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: rgba(37,99,235,0.10);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    .policy-box .chip { background: rgba(255,255,255,0.12); color: #dff7ff; }
+
+    .attribute-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .attribute {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-size: 0.9rem;
+    }
+
+    .attribute.active {
+      outline: 3px solid rgba(37,99,235,0.18);
+      border-color: rgba(37,99,235,0.5);
+      transform: scale(1.015);
+    }
+
+    .confidence {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .confidence span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange), var(--teal));
+      border-radius: inherit;
+      transition: width 0.4s ease;
+    }
+
+    .decision-core {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+    }
+
+    .brain {
+      width: 94px;
+      height: 94px;
+      border-radius: 28px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 2.7rem;
+      animation: pulse 1.7s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.18); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(255,255,255,0.02); }
+    }
+
+    .formula {
+      color: #dbeafe;
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .action-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: white;
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+      display: grid;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .action-card.active {
+      transform: translateX(4px) scale(1.02);
+      box-shadow: 0 12px 26px rgba(15,39,66,0.12);
+      border-color: currentColor;
+    }
+
+    .action-card strong { font-size: 1.02rem; }
+    .action-card small { color: var(--muted); }
+    .ask { color: var(--blue); }
+    .infer { color: var(--teal); }
+    .omit { color: var(--orange); }
+    .stop-action { color: var(--purple); }
+
+    .log {
+      margin-top: 16px;
+      max-height: 148px;
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      padding: 12px;
+      font-size: 0.86rem;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .log-row:last-child { border-bottom: 0; }
+
+    .outcomes {
+      display: grid;
+      gap: 14px;
+    }
+
+    .gauge {
+      padding: 16px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .gauge-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 850;
+    }
+
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      transition: width 0.45s ease;
+    }
+
+    .quality span { background: linear-gradient(90deg, #38bdf8, var(--teal)); }
+    .burden span { background: linear-gradient(90deg, #fdba74, var(--orange)); }
+    .completion span { background: linear-gradient(90deg, #93c5fd, var(--blue)); }
+
+    .frontier {
+      margin-top: 20px;
+      height: 220px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .axis {
+      position: absolute;
+      left: 38px;
+      bottom: 32px;
+      right: 24px;
+      top: 20px;
+      border-left: 2px solid #b6c5d8;
+      border-bottom: 2px solid #b6c5d8;
+    }
+
+    .point {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+      transform: translate(-50%, 50%);
+      transition: left 0.4s ease, bottom 0.4s ease;
+    }
+
+    .axis-label {
+      position: absolute;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .x-label { bottom: 8px; right: 22px; }
+    .y-label { top: 14px; left: 10px; writing-mode: vertical-rl; transform: rotate(180deg); }
+
+    .insight {
+      margin-top: 18px;
+      border-radius: 22px;
+      padding: 18px;
+      background: #071a34;
+      color: white;
+      line-height: 1.55;
+    }
+
+    .insight strong { color: #99f6e4; }
+
+    footer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1050px) {
+      header, .dashboard, .survey-machine { grid-template-columns: 1fr; }
+      .sim-stage { min-height: auto; }
+    }
+  </style>
 </head>
-
 <body>
-  <header class="hero">
-    <div class="container">
-      <h1>Adaptive Travel Diary Surveys</h1>
-      <p class="subtitle">
-        Optimizing the burden–quality trade-off through controlled missingness,
-        inference, and adaptive questioning.
-      </p>
+  <main class="page">
+    <header>
+      <section>
+        <h1>Adaptive Travel Diary Survey</h1>
+        <p class="subtitle">
+          A sequential information–burden allocation process: the system repeatedly decides whether to ask, infer, omit, or stop for each trip attribute, while updating data quality and respondent burden over time.
+        </p>
+      </section>
+      <aside class="control-panel">
+        <h2>Interactive demonstration</h2>
+        <div class="buttons">
+          <button id="stepBtn">Run one decision</button>
+          <button id="autoBtn" class="secondary">Auto run</button>
+          <button id="nextRespondentBtn" class="ghost">Next respondent</button>
+          <button id="resetBtn" class="ghost">Reset</button>
+        </div>
+      </aside>
+    </header>
 
-      <div class="buttons">
-        <a href="#framework">Framework</a>
-        <a href="#simulation">Simulation</a>
-        <a href="#reports">Reports</a>
-      </div>
-    </div>
-  </header>
+    <section class="dashboard">
+      <aside class="card respondent-card">
+        <h3>Respondent and day context</h3>
+        <div class="person">
+          <div class="avatar" id="avatar">R1</div>
+          <div>
+            <strong id="respondentName">Respondent 1</strong>
+            <span id="respondentType">commuter · high routine regularity</span>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <label>Day</label>
+            <strong id="dayValue">1</strong>
+          </div>
+          <div class="metric">
+            <label>Trip</label>
+            <strong id="tripValue">1/5</strong>
+          </div>
+          <div class="metric">
+            <label>Current attribute</label>
+            <strong id="attributeValue">mode</strong>
+          </div>
+          <div class="metric">
+            <label>Policy step</label>
+            <strong id="stepValue">0</strong>
+          </div>
+        </div>
+      </aside>
 
-  <main class="container">
-    <section id="about" class="card">
-      <h2>Research Motivation</h2>
-      <p>
-        Travel surveys face a structural trade-off: asking more questions improves
-        behavioral information but increases respondent burden, fatigue, and dropout risk.
-        This project develops an adaptive survey framework that decides what to ask,
-        what to infer, and what to omit.
-      </p>
+      <section class="card sim-stage">
+        <h3>Travel day and adaptive survey process</h3>
+        <div class="route" id="route"></div>
+
+        <div class="survey-machine">
+          <div class="state-box">
+            <div class="box-title">Current state <span class="chip">h<sub>t</sub></span></div>
+            <div class="attribute-list" id="attributeList"></div>
+          </div>
+
+          <div class="policy-box">
+            <div class="box-title">Adaptive policy <span class="chip">π(a<sub>t</sub>|h<sub>t</sub>)</span></div>
+            <div class="decision-core">
+              <div>
+                <div class="brain">◇</div>
+                <div class="formula" id="policyText">
+                  Evaluating expected information value against respondent burden.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-box">
+            <div class="box-title">Survey action <span class="chip">a<sub>t</sub></span></div>
+            <div class="action-card ask" data-action="ask"><strong>Ask</strong><small>query respondent directly</small></div>
+            <div class="action-card infer" data-action="infer"><strong>Infer</strong><small>use sensors/model prediction</small></div>
+            <div class="action-card omit" data-action="omit"><strong>Omit</strong><small>skip low-value item</small></div>
+            <div class="action-card stop-action" data-action="stop"><strong>Stop</strong><small>end when sufficient</small></div>
+          </div>
+        </div>
+
+        <div class="log" id="log"></div>
+      </section>
+
+      <aside class="card outcomes">
+        <h3>Outcome dashboard</h3>
+        <div class="gauge quality">
+          <div class="gauge-top"><span>Data quality</span><span id="qualityLabel">0%</span></div>
+          <div class="bar"><span id="qualityBar" style="width:0%"></span></div>
+        </div>
+        <div class="gauge burden">
+          <div class="gauge-top"><span>Respondent burden</span><span id="burdenLabel">0%</span></div>
+          <div class="bar"><span id="burdenBar" style="width:0%"></span></div>
+        </div>
+        <div class="gauge completion">
+          <div class="gauge-top"><span>Survey completion</span><span id="completionLabel">0%</span></div>
+          <div class="bar"><span id="completionBar" style="width:0%"></span></div>
+        </div>
+
+        <div class="frontier">
+          <span class="axis-label y-label">quality</span>
+          <span class="axis-label x-label">burden</span>
+          <div class="axis"></div>
+          <div class="point" id="frontierPoint" style="left: 38px; bottom: 32px;"></div>
+        </div>
+
+        <div class="insight" id="insight">
+          <strong>Concept:</strong> respondent effort is treated as a scarce resource, allocated only when the expected value of information justifies the burden cost.
+        </div>
+      </aside>
     </section>
 
-    <section id="framework" class="card">
-      <h2>Framework</h2>
-
-      <div class="flow">
-        <div>Respondent</div>
-        <div>Trip/Day Context</div>
-        <div>Prediction Model</div>
-        <div>Adaptive Policy</div>
-        <div>Ask / Infer / Omit</div>
-      </div>
-    </section>
-
-    <section id="simulation" class="card">
-      <h2>Interactive Simulation</h2>
-      <p>
-        This section will later show how the adaptive survey policy behaves across
-        multiple respondents, trips, days, and uncertainty levels.
-      </p>
-
-      <button onclick="runDemo()">Run simple demo</button>
-      <p id="demo-output"></p>
-    </section>
-
-    <section id="reports" class="card">
-      <h2>Research Outputs</h2>
-      <ul>
-        <li>Conceptual framework</li>
-        <li>Toy model simulation</li>
-        <li>Adaptive policy experiments</li>
-        <li>Manuscript and presentation materials</li>
-      </ul>
-    </section>
+    <footer>
+      This prototype is intentionally conceptual. Later, the policy can be replaced by a trained RL model, the confidence scores by real classifiers, and the travel days by synthetic or empirical travel diary records.
+    </footer>
   </main>
 
-  <script src="script.js"></script>
+  <script>
+    const respondents = [
+      {
+        id: "R1",
+        name: "Respondent 1",
+        type: "commuter · high routine regularity",
+        days: [
+          [
+            { icon: "🏠", label: "Home", time: "08:00" },
+            { icon: "🚗", label: "Drive", time: "08:00–08:25" },
+            { icon: "🏢", label: "Work", time: "08:25" },
+            { icon: "🛒", label: "Shop", time: "17:20" },
+            { icon: "🏠", label: "Home", time: "18:05" }
+          ]
+        ],
+        attributes: [
+          { name: "mode", confidence: 0.92, info: 0.36, burden: 0.18 },
+          { name: "purpose", confidence: 0.74, info: 0.68, burden: 0.34 },
+          { name: "destination", confidence: 0.81, info: 0.52, burden: 0.28 },
+          { name: "departure time", confidence: 0.88, info: 0.44, burden: 0.22 },
+          { name: "arrival time", confidence: 0.65, info: 0.74, burden: 0.28 },
+          { name: "companions", confidence: 0.42, info: 0.28, burden: 0.42 }
+        ]
+      },
+      {
+        id: "R2",
+        name: "Respondent 2",
+        type: "multi-purpose traveler · moderate uncertainty",
+        days: [
+          [
+            { icon: "🏠", label: "Home", time: "09:10" },
+            { icon: "🚌", label: "Transit", time: "09:20–09:55" },
+            { icon: "🏫", label: "Campus", time: "10:00" },
+            { icon: "☕", label: "Cafe", time: "15:30" },
+            { icon: "🏠", label: "Home", time: "19:00" }
+          ]
+        ],
+        attributes: [
+          { name: "mode", confidence: 0.69, info: 0.70, burden: 0.24 },
+          { name: "purpose", confidence: 0.58, info: 0.82, burden: 0.36 },
+          { name: "destination", confidence: 0.76, info: 0.48, burden: 0.32 },
+          { name: "departure time", confidence: 0.91, info: 0.35, burden: 0.18 },
+          { name: "arrival time", confidence: 0.72, info: 0.56, burden: 0.22 },
+          { name: "companions", confidence: 0.51, info: 0.33, burden: 0.45 }
+        ]
+      },
+      {
+        id: "R3",
+        name: "Respondent 3",
+        type: "irregular day · high uncertainty",
+        days: [
+          [
+            { icon: "🏠", label: "Home", time: "07:40" },
+            { icon: "🚶", label: "Walk", time: "07:45–08:05" },
+            { icon: "🚆", label: "Rail", time: "08:10–08:45" },
+            { icon: "🏥", label: "Clinic", time: "11:30" },
+            { icon: "🏠", label: "Home", time: "16:20" }
+          ]
+        ],
+        attributes: [
+          { name: "mode", confidence: 0.55, info: 0.76, burden: 0.28 },
+          { name: "purpose", confidence: 0.39, info: 0.90, burden: 0.42 },
+          { name: "destination", confidence: 0.61, info: 0.72, burden: 0.34 },
+          { name: "departure time", confidence: 0.82, info: 0.44, burden: 0.20 },
+          { name: "arrival time", confidence: 0.48, info: 0.70, burden: 0.24 },
+          { name: "companions", confidence: 0.35, info: 0.40, burden: 0.48 }
+        ]
+      }
+    ];
+
+    const state = {
+      respondentIndex: 0,
+      attributeIndex: 0,
+      step: 0,
+      quality: 0,
+      burden: 0,
+      completed: 0,
+      autoTimer: null,
+      log: []
+    };
+
+    const routeEl = document.getElementById("route");
+    const attributeListEl = document.getElementById("attributeList");
+    const logEl = document.getElementById("log");
+    const stepBtn = document.getElementById("stepBtn");
+    const autoBtn = document.getElementById("autoBtn");
+    const nextRespondentBtn = document.getElementById("nextRespondentBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function currentRespondent() {
+      return respondents[state.respondentIndex];
+    }
+
+    function currentAttribute() {
+      return currentRespondent().attributes[state.attributeIndex];
+    }
+
+    function decideAction(attribute) {
+      const uncertainty = 1 - attribute.confidence;
+      const valueScore = 0.62 * uncertainty + 0.38 * attribute.info;
+      const burdenCost = attribute.burden;
+      const netValue = valueScore - 0.55 * burdenCost;
+
+      if (state.attributeIndex >= currentRespondent().attributes.length) return "stop";
+      if (netValue > 0.38) return "ask";
+      if (attribute.confidence > 0.78 && attribute.info > 0.34) return "infer";
+      if (netValue < 0.12) return "omit";
+      return "infer";
+    }
+
+    function actionEffect(action, attribute) {
+      if (action === "ask") {
+        return { dq: 16 + attribute.info * 18, db: 12 + attribute.burden * 24, message: "asked respondent because uncertainty and information value were high" };
+      }
+      if (action === "infer") {
+        return { dq: 8 + attribute.confidence * 10, db: 3 + attribute.burden * 5, message: "inferred from model/sensor evidence because confidence was sufficient" };
+      }
+      if (action === "omit") {
+        return { dq: 2 + attribute.info * 2, db: 0.5, message: "omitted because expected information gain did not justify burden" };
+      }
+      return { dq: 0, db: 0, message: "stopped because the survey state is sufficient" };
+    }
+
+    function runDecision() {
+      const respondent = currentRespondent();
+      if (state.attributeIndex >= respondent.attributes.length) {
+        highlightAction("stop");
+        document.getElementById("policyText").textContent = "The policy stops because all relevant attributes have been resolved for this trip.";
+        stepBtn.disabled = true;
+        return;
+      }
+
+      const attribute = currentAttribute();
+      const action = decideAction(attribute);
+      const effect = actionEffect(action, attribute);
+
+      state.step += 1;
+      state.quality = Math.min(100, state.quality + effect.dq);
+      state.burden = Math.min(100, state.burden + effect.db);
+      state.completed = Math.min(100, ((state.attributeIndex + 1) / respondent.attributes.length) * 100);
+
+      state.log.unshift({
+        attr: attribute.name,
+        action,
+        message: effect.message
+      });
+
+      attribute.confidence = Math.min(0.98, attribute.confidence + (action === "ask" ? 0.22 : action === "infer" ? 0.10 : 0.02));
+      state.attributeIndex += 1;
+
+      highlightAction(action);
+      render();
+    }
+
+    function highlightAction(action) {
+      document.querySelectorAll(".action-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.action === action);
+      });
+    }
+
+    function nextRespondent() {
+      state.respondentIndex = (state.respondentIndex + 1) % respondents.length;
+      reset(false);
+    }
+
+    function reset(keepRespondent = true) {
+      if (!keepRespondent) {
+        // keep selected respondent but reset simulation values
+      }
+      clearInterval(state.autoTimer);
+      state.autoTimer = null;
+      autoBtn.textContent = "Auto run";
+      state.attributeIndex = 0;
+      state.step = 0;
+      state.quality = 0;
+      state.burden = 0;
+      state.completed = 0;
+      state.log = [];
+      stepBtn.disabled = false;
+
+      respondents.forEach((r, idx) => {
+        const base = [
+          [0.92,0.74,0.81,0.88,0.65,0.42],
+          [0.69,0.58,0.76,0.91,0.72,0.51],
+          [0.55,0.39,0.61,0.82,0.48,0.35]
+        ][idx];
+        r.attributes.forEach((a, i) => a.confidence = base[i]);
+      });
+
+      highlightAction(null);
+      render();
+    }
+
+    function toggleAuto() {
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+        autoBtn.textContent = "Auto run";
+        return;
+      }
+      autoBtn.textContent = "Pause";
+      state.autoTimer = setInterval(() => {
+        if (state.attributeIndex >= currentRespondent().attributes.length) {
+          clearInterval(state.autoTimer);
+          state.autoTimer = null;
+          autoBtn.textContent = "Auto run";
+          stepBtn.disabled = true;
+          highlightAction("stop");
+          return;
+        }
+        runDecision();
+      }, 1150);
+    }
+
+    function renderRoute() {
+      const stops = currentRespondent().days[0];
+      routeEl.innerHTML = stops.map(stop => `
+        <div class="stop">
+          <div class="stop-icon">${stop.icon}</div>
+          <strong>${stop.label}</strong>
+          <small>${stop.time}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderAttributes() {
+      attributeListEl.innerHTML = currentRespondent().attributes.map((attribute, index) => `
+        <div class="attribute ${index === state.attributeIndex ? "active" : ""}">
+          <div>
+            <strong>${attribute.name}</strong>
+            <div class="confidence"><span style="width:${Math.round(attribute.confidence * 100)}%"></span></div>
+          </div>
+          <span>${Math.round(attribute.confidence * 100)}%</span>
+        </div>
+      `).join("");
+    }
+
+    function renderLog() {
+      if (state.log.length === 0) {
+        logEl.innerHTML = "No decisions yet. Run the policy to observe ask–infer–omit actions.";
+        return;
+      }
+      logEl.innerHTML = state.log.map(row => `
+        <div class="log-row">
+          <strong>${row.action.toUpperCase()}</strong>
+          <span>${row.attr}</span>
+          <small>${row.message}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderMetrics() {
+      const respondent = currentRespondent();
+      document.getElementById("avatar").textContent = respondent.id;
+      document.getElementById("respondentName").textContent = respondent.name;
+      document.getElementById("respondentType").textContent = respondent.type;
+      document.getElementById("dayValue").textContent = "1";
+      document.getElementById("tripValue").textContent = `${Math.min(5, state.attributeIndex + 1)}/5`;
+      document.getElementById("attributeValue").textContent = state.attributeIndex < respondent.attributes.length ? currentAttribute().name : "complete";
+      document.getElementById("stepValue").textContent = state.step;
+
+      document.getElementById("qualityLabel").textContent = `${Math.round(state.quality)}%`;
+      document.getElementById("qualityBar").style.width = `${state.quality}%`;
+      document.getElementById("burdenLabel").textContent = `${Math.round(state.burden)}%`;
+      document.getElementById("burdenBar").style.width = `${state.burden}%`;
+      document.getElementById("completionLabel").textContent = `${Math.round(state.completed)}%`;
+      document.getElementById("completionBar").style.width = `${state.completed}%`;
+
+      const point = document.getElementById("frontierPoint");
+      point.style.left = `${38 + state.burden * 1.72}px`;
+      point.style.bottom = `${32 + state.quality * 1.42}px`;
+
+      const attr = state.attributeIndex < respondent.attributes.length ? currentAttribute() : null;
+      document.getElementById("policyText").textContent = attr
+        ? `Evaluating ${attr.name}: confidence=${Math.round(attr.confidence*100)}%, information value=${attr.info.toFixed(2)}, burden=${attr.burden.toFixed(2)}.`
+        : "All attributes have been resolved. The updated survey state becomes the next decision state.";
+
+      document.getElementById("insight").innerHTML = state.burden > 65
+        ? "<strong>Interpretation:</strong> high burden suggests the policy should become more selective, relying more on inference or omission for low-value attributes."
+        : "<strong>Concept:</strong> respondent effort is treated as a scarce resource, allocated only when the expected value of information justifies the burden cost.";
+    }
+
+    function render() {
+      renderRoute();
+      renderAttributes();
+      renderLog();
+      renderMetrics();
+    }
+
+    stepBtn.addEventListener("click", runDecision);
+    autoBtn.addEventListener("click", toggleAuto);
+    nextRespondentBtn.addEventListener("click", nextRespondent);
+    resetBtn.addEventListener("click", () => reset(true));
+
+    render();
+  </script>
 </body>
 </html>
